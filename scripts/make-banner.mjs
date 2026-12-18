@@ -25,6 +25,16 @@ const unit = (ICON.size / 0.84 / 24) * 0.72;
 const PILLS = ['Angular 22', 'Electron 45'];
 const PILL = { h: 50, pad: 22, gap: 16, right: 1773, y: 375, char: 14.4 }; // char: JetBrains Mono advance at 24px
 
+// The author's logo and name (scripts/banner-author.svg, 402×80), shown 54px tall at the top right.
+const AUTHOR = {
+  h: 54,
+  w: (402 * 54) / 80,
+  body: readFileSync(new URL('./banner-author.svg', import.meta.url), 'utf8')
+    .replace(/^[\s\S]*?<svg[^>]*>/, '')
+    .replace(/<\/svg>\s*$/, '')
+    .trim(),
+};
+
 // Lay the pills out right to left so the last one ends at PILL.right.
 const pills = [];
 let right = PILL.right;
@@ -82,9 +92,9 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
   </text>
 
   <!-- Author -->
-  <rect x="1497" y="70" width="54" height="54" rx="10" fill="#fff"/>
-  <text class="sans" x="1524" y="108" font-size="30" font-weight="800" text-anchor="middle" fill="#17181c">N</text>
-  <text class="sans" x="${PILL.right}" y="104" font-size="21" font-weight="600" text-anchor="end" fill="#f4f4f6">Nemanja Manojlovic</text>
+  <svg x="${(PILL.right - AUTHOR.w).toFixed(2)}" y="70" width="${AUTHOR.w.toFixed(2)}" height="${AUTHOR.h}" viewBox="0 0 402 80">
+${AUTHOR.body}
+  </svg>
 
   <!-- Tags -->
 ${pills
