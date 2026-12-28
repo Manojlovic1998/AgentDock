@@ -23,8 +23,8 @@ jobs:
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -36,7 +36,7 @@ jobs:
       - run: npm test
       - run: npm run ${{ matrix.script }}
       # upload-artifact does not support {a,b} brace globs; list one pattern per line.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: AgentDock-${{ matrix.name }}
           path: ${{ matrix.files }}
@@ -47,7 +47,7 @@ jobs:
     needs: installers
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: dist-installers
           merge-multiple: true
