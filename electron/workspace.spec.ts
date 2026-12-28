@@ -756,7 +756,15 @@ describe('watch', () => {
   function sender() {
     return { send: vi.fn(), isDestroyed: () => false };
   }
-  const watch = (s: ReturnType<typeof sender>, root: string, user = false) => handlers.get('workspace:watch')!({ sender: s }, root, user);
+  /**
+   * Starts watching, then waits until the watchers deliver events. On macOS `fs.watch` is backed by
+   * FSEvents, whose stream starts asynchronously: a file written straight after the call can be missed,
+   * which made the first test fail on busy CI runners.
+   */
+  const watch = async (s: ReturnType<typeof sender>, root: string, user = false) => {
+    await handlers.get('workspace:watch')!({ sender: s }, root, user);
+    await sleep(300);
+  };
 
   // A save of an earlier test mutes events for 800 ms (the module keeps that state), so let it pass.
   beforeEach(() => sleep(900));
