@@ -9,10 +9,21 @@ updates:
       prefix: chore
       include: scope
     open-pull-requests-limit: 10
+    ignore:
+      # Angular decides which TypeScript versions it supports; move to a new major together with Angular.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
     groups:
       angular:
         patterns:
           - '@angular/*'
+      # Everything else that is not a major update, in one PR a week.
+      minor-and-patch:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
   - package-ecosystem: github-actions
     directory: /
     target-branch: develop
@@ -21,3 +32,7 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+    groups:
+      actions:
+        patterns:
+          - '*'
