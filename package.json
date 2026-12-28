@@ -85,7 +85,7 @@
     "@tailwindcss/postcss": "^4.3.5",
     "concurrently": "^10.0.7",
     "cross-env": "^10.1.0",
-    "electron": "^45.3.0",
+    "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
     "jsdom": "^30.0.0",
     "postcss": "^8.5.32",
