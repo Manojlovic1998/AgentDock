@@ -757,13 +757,16 @@ describe('watch', () => {
     return { send: vi.fn(), isDestroyed: () => false };
   }
   /**
-   * Starts watching, then waits until the watchers deliver events. On macOS `fs.watch` is backed by
-   * FSEvents, whose stream starts asynchronously: a file written straight after the call can be missed,
-   * which made the first test fail on busy CI runners.
+   * Starts watching and waits until the watchers are settled, so a test only sees the events of what it
+   * does next. On macOS `fs.watch` is backed by FSEvents, whose stream starts asynchronously: a file
+   * written straight after the call can be missed. On Windows a folder made just before the call can
+   * still be reported a moment later (NTFS updates folder times lazily). Waiting longer than the
+   * 300 ms debounce and then forgetting those setup events covers both.
    */
   const watch = async (s: ReturnType<typeof sender>, root: string, user = false) => {
     await handlers.get('workspace:watch')!({ sender: s }, root, user);
-    await sleep(300);
+    await sleep(700);
+    s.send.mockClear();
   };
 
   // A save of an earlier test mutes events for 800 ms (the module keeps that state), so let it pass.
