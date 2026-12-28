@@ -1,4 +1,6 @@
-# AgentDock
+<h1 align="center">
+  <img src="docs/banner.svg" alt="AgentDock: Visual Config Editor. Edit Claude Code agents, skills, commands, rules and MCP servers as a graph. Every change is shown as a diff before it is saved." width="100%">
+</h1>
 
 A desktop app for editing Claude Code configuration visually: agents, skills, slash commands, MCP servers,
 rules and `CLAUDE.md` are shown as a graph you can inspect, rewire and edit, with validation and a
@@ -10,6 +12,31 @@ Built with Angular, Electron, Tailwind CSS and a headless UI layer (`@angular/ar
 > AgentDock scans its Claude Code configuration; **Save all** writes your edits back. Until a folder
 > is chosen, and in the browser (`npm start`), a built-in "Acme Platform" sample is shown and nothing
 > is written.
+
+## Screenshots
+
+![The Visual Workspace: an agent is selected on the graph, its skills and the command that uses it are highlighted, and the inspector shows its model, tools and skills](docs/screenshots/workspace.png)
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/overview.png" alt="Overview: resource counts, configuration sources, problems that need attention and recent changes"></td>
+    <td width="50%"><img src="docs/screenshots/validation.png" alt="Validation: errors, warnings and notes, each with a link to the resource"></td>
+  </tr>
+  <tr>
+    <td><b>Overview.</b> What the project contains, where it comes from and what needs attention.</td>
+    <td><b>Validation.</b> Missing skills, broken hooks and unset variables, with a jump to each resource.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/changes.png" alt="Changes: a line diff of the pending edit to .claude/settings.json"></td>
+    <td width="50%"><img src="docs/screenshots/workspace-light.png" alt="The Visual Workspace in the light theme, with the inspector showing the agent's source"></td>
+  </tr>
+  <tr>
+    <td><b>Changes.</b> Every pending edit as a diff. Nothing reaches disk until you save.</td>
+    <td><b>Light theme.</b> The source tab shows the file each resource produces.</td>
+  </tr>
+</table>
+
+The screenshots show the built-in "Acme Platform" sample.
 
 ## Requirements
 
@@ -29,6 +56,7 @@ Built with Angular, Electron, Tailwind CSS and a headless UI layer (`@angular/ar
 | `npm run electron:build` | Installer for the current platform into `release/` |
 | `npm run electron:build:win` / `:mac` / `:linux` | NSIS installer, dmg or AppImage. electron-builder only builds for the system it runs on, so use the matching machine |
 | `npm run icon` | Redraw `build/icon.png`, the source of every platform's app icon |
+| `node scripts/make-banner.mjs` | Redraw `docs/banner.svg`, the banner at the top of this README |
 
 If Electron exits immediately with `Cannot find module 'electron'`, the shell has
 `ELECTRON_RUN_AS_NODE` set (terminals spawned by some VS Code extensions do). Unset it and run again.
