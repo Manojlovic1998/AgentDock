@@ -11,14 +11,47 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # macOS runners are scarce, so a pull request only runs the macOS jobs when it changes something
+  # that can behave differently there. Pushes to main, develop and release branches always run them.
+  # A skipped job counts as passed for the required checks.
+  changes:
+    name: Decide on macOS jobs
+    runs-on: ubuntu-latest
+    outputs:
+      macos: ${{ steps.decide.outputs.macos }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The pull request merge commit and its first parent, the base branch.
+          fetch-depth: 2
+      - id: decide
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "macos=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed=$(git diff --name-only HEAD^1 HEAD)
+          echo "$changed"
+          if echo "$changed" | grep -qE '^(electron/|build/|\.github/workflows/|package\.json$|package-lock\.json$|vitest\.electron\.config\.mts$)'; then
+            echo "macos=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No macOS-relevant files changed: the macOS jobs are skipped."
+            echo "macos=false" >> "$GITHUB_OUTPUT"
+          fi
+
   check:
     name: Test and build (${{ matrix.os }})
+    # Waiting for `changes` means that if it fails, no check passes by being skipped.
+    needs: changes
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    steps:
+        os: [ubuntu-latest, windows-latest]
+    steps: &check-steps
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -30,31 +63,56 @@ jobs:
       - run: npm run build
       - run: npm run electron:compile
 
+  # The name must stay "Test and build (macos-latest)": it is a required check.
+  check-macos:
+    name: Test and build (macos-latest)
+    needs: changes
+    if: needs.changes.outputs.macos == 'true'
+    runs-on: macos-latest
+    steps: *check-steps
+
   package:
     name: Installer (${{ matrix.name }})
-    needs: check
+    needs: [changes, check]
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - { name: Linux, os: ubuntu-latest, script: 'electron:build:linux', files: 'release/*.AppImage' }
-          - { name: macOS, os: macos-latest, script: 'electron:build:mac', files: 'release/*.dmg' }
           - { name: Windows, os: windows-latest, script: 'electron:build:win', files: 'release/*.exe' }
     env:
       # The installers are not code signed yet: do not look for a signing identity.
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-    steps:
+      INSTALLER: ${{ matrix.name }}
+      SCRIPT: ${{ matrix.script }}
+      FILES: ${{ matrix.files }}
+    steps: &package-steps
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run ${{ matrix.script }}
+      # An expression, not "$SCRIPT": Windows runs steps in PowerShell.
+      - run: npm run ${{ env.SCRIPT }}
       - uses: actions/upload-artifact@v4
         with:
-          name: AgentDock-${{ matrix.name }}
-          path: ${{ matrix.files }}
+          name: AgentDock-${{ env.INSTALLER }}
+          path: ${{ env.FILES }}
           if-no-files-found: error
           retention-days: 7
+
+  # Not a matrix job, and the name must stay "Installer (macOS)": it is a required check, and a
+  # skipped matrix job would report its unexpanded name instead.
+  package-macos:
+    name: Installer (macOS)
+    needs: [changes, check-macos]
+    if: needs.changes.outputs.macos == 'true'
+    runs-on: macos-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      INSTALLER: macOS
+      SCRIPT: electron:build:mac
+      FILES: release/*.dmg
+    steps: *package-steps
