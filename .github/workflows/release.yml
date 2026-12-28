@@ -36,7 +36,7 @@ jobs:
       - run: npm test
       - run: npm run ${{ matrix.script }}
       # upload-artifact does not support {a,b} brace globs; list one pattern per line.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: AgentDock-${{ matrix.name }}
           path: ${{ matrix.files }}
